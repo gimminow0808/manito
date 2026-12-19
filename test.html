@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>relay test</title></head>
+<body><pre id="o">running...</pre>
+<script>
+const o=document.getElementById('o');const L=s=>{o.textContent+='\n'+s};
+const T='manito-diag-'+Math.random().toString(36).slice(2,8);
+L('topic '+T+' | secure '+isSecureContext+' | subtle '+!!(crypto&&crypto.subtle));
+try{const es=new EventSource('https://ntfy.sh/'+T+'/sse');es.onopen=()=>L('SSE open');es.onerror=()=>L('SSE error');es.onmessage=e=>L('SSE msg '+e.data.slice(0,80))}catch(e){L('SSE throw '+e)}
+setTimeout(async()=>{
+ try{const r=await fetch('https://ntfy.sh/'+T,{method:'POST',body:'{"a":1}'});L('POST json '+r.status+' '+(await r.text()).slice(0,120))}catch(e){L('POST json fail '+e)}
+ try{const r=await fetch('https://ntfy.sh/'+T,{method:'POST',body:'hello'});L('POST text '+r.status)}catch(e){L('POST text fail '+e)}
+ try{await fetch('https://ntfy.sh/'+T+'/publish?message='+encodeURIComponent('{"b":2}'),{mode:'no-cors'});L('GET nocors sent')}catch(e){L('GET nocors fail '+e)}
+},2000);
+</script></body></html>
