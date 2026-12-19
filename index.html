@@ -323,11 +323,11 @@ function renderHost(){
   $('hJoined').textContent=H.started?`뽑기 진행 중: ${Object.keys(H.drawn).length}/${H.order.length}명 뽑음`:`입장: ${H.order.length}/${H.total}명`;
   $('hLink').textContent=location.href;
   $('hStart').classList.toggle('hide',H.started);
-  $('hStart').disabled=H.order.length<3;
+  $('hStart').disabled=H.order.length<2;
   $('hStart').textContent=`${H.order.length}명으로 뽑기 시작!`;
 }
 $('hCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크를 복사했어요. 가족 단톡방에 붙여 넣으세요!')}catch(e){toast('위 링크를 길게 눌러 복사해 주세요')}};
-$('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<3)return;H.started=true;saveH();pubState();renderHost()};
+$('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<2)return;H.started=true;saveH();pubState();renderHost()};
 
 $('cBtn').onclick=()=>{
   const total=Math.max(2,Math.min(40,parseInt($('cTotal').value,10)||12));
