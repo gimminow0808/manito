@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>우리 가족 마니또 뽑기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f3b2e;--bg2:#174d3c;--ink:#fff8ef;--muted:#b9d6c8;--paper:#fffdf6;--paper2:#f3ead6;--red:#ff5d50;--gold:#ffd166}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.jua{font-family:Jua,system-ui,sans-serif;font-weight:400;margin:0}
+h1{font-size:clamp(32px,9vw,46px);line-height:1.05}
+main{max-width:560px;margin:0 auto;padding:22px 16px 60px}
+.sub{color:var(--muted);margin:8px 0 20px}
+.hide{display:none!important}
+label{display:block;font-size:14px;color:var(--muted);margin:14px 0 6px}
+input{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid transparent;background:var(--paper);color:#1d2a24}
+input:focus{outline:none;border-color:var(--gold)}
+button{font:inherit;font-family:Jua,system-ui,sans-serif;font-size:20px;min-height:52px;padding:10px 18px;border:0;border-radius:14px;background:var(--red);color:#fff;cursor:pointer;width:100%;margin-top:18px}
+button.ghost{background:var(--bg2);color:var(--ink);font-size:17px;min-height:44px;margin-top:10px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,.slip:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.card{background:var(--bg2);border-radius:18px;padding:18px}
+.msg{color:var(--gold);min-height:24px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<!-- 방 만들기 -->
+<section id="vCreate" class="hide">
+  <h1>우리 가족<br>마니또 뽑기</h1>
+  <p class="sub">방을 만들고 링크를 가족 단톡방에 보내 주세요. 다 모이면 각자 쪽지를 한 장씩 뽑아요.</p>
+  <div class="card">
+    <label for="cTotal">최대 인원 (나 포함)</label>
+    <input id="cTotal" type="number" inputmode="numeric" min="2" max="40" value="13">
+    <button id="cBtn">방 만들기</button>
+  </div>
+</section>
+
+<!-- 입장 -->
+<section id="vJoin" class="hide">
+  <h1>마니또 뽑기에<br>오신 걸 환영해요</h1>
+  <p class="sub">이름과 나이를 적어 주세요. 내 이름이 적힌 쪽지는 절대 안 뽑혀요.</p>
+  <form id="jForm" class="card">
+    <label for="jName">이름</label>
+    <input id="jName" maxlength="10" autocomplete="off" placeholder="예: 미정">
+    <label for="jAge">나이</label>
+    <input id="jAge" type="number" inputmode="numeric" min="1" max="120" placeholder="예: 24">
+    <button id="jBtn" type="submit">입장하기</button>
+    <div id="jMsg" class="msg"></div>
+  </form>
+</section>
+
+<!-- 쪽지함 -->
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.count{font-family:Jua,sans-serif;font-size:20px;color:var(--muted)}
+.count b{font-size:46px;color:var(--gold);font-weight:400;line-height:1}
+.status{margin:10px 0 14px;color:var(--ink);min-height:26px}
+.box{background:radial-gradient(120% 90% at 50% 0%,#1f6650,#123f31);border-radius:22px;padding:18px 14px 22px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;min-height:200px;box-shadow:inset 0 0 0 3px #2b7a61}
+.slip{aspect-ratio:3/4;border:0;padding:0;margin:0;min-height:0;width:auto;border-radius:8px;background:linear-gradient(160deg,var(--paper) 0 48%,var(--paper2) 52% 100%);box-shadow:0 6px 0 #0b2c22,0 8px 16px #0006;position:relative;transform:rotate(var(--r));transition:transform .35s,opacity .45s,filter .3s;cursor:default}
+.slip::after{content:"";position:absolute;left:12%;right:12%;top:50%;border-top:2px dashed #c9b99a}
+.slip.can{cursor:pointer}
+.slip.can:hover{transform:rotate(var(--r)) translateY(-6px)}
+.slip.new{animation:drop .5s ease-out}
+.slip.gone{opacity:0;transform:rotate(var(--r)) translateY(-40px) scale(.6)}
+.slip.mine{transform:rotate(0) translateY(-10px) scale(1.08);box-shadow:0 0 0 4px var(--gold),0 10px 20px #0008}
+@keyframes drop{from{transform:translateY(-50px) rotate(var(--r));opacity:0}}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);align-self:center}
+.people{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{background:var(--bg2);border-radius:999px;padding:6px 12px;font-size:15px}
+.chip.done{background:#2f7a5f;color:#e9fff4}
+.chip.me{box-shadow:0 0 0 2px var(--gold)}
+.host{margin-top:22px;border:2px dashed #3d8c71}
+.host h2{font-size:22px;margin-bottom:6px}
+.host p{margin:6px 0;color:var(--muted);font-size:15px}
+.link{background:#0b2c22;border-radius:10px;padding:10px;font-size:13px;word-break:break-all;margin-top:8px}
+.conn{font-size:13px;color:var(--muted);margin-top:22px;text-align:center}
+</style>
+<section id="vRoom" class="hide">
+  <div class="top">
+    <div>
+      <h1 style="font-size:32px">마니또 쪽지함</h1>
+      <div id="rWho" class="sub" style="margin:4px 0 0"></div>
+    </div>
+    <div class="count"><span>남은 쪽지 </span><b id="rCount">0</b><span>장</span></div>
+  </div>
+  <div id="rStatus" class="status"></div>
+  <div id="rHost" class="card host hide" style="margin:0 0 16px">
+    <h2>방장만 보이는 메뉴</h2>
+    <p>링크를 가족 단톡방에 보내고, 다 들어오면 아래 시작 버튼을 눌러 주세요. 이 휴대폰이 쪽지함 역할을 하니까 뽑기가 끝날 때까지 <b>화면을 켜 두세요.</b></p>
+    <p id="hJoined"></p>
+    <div id="hLink" class="link"></div>
+    <button id="hCopy" class="ghost">링크 복사하기</button>
+    <button id="hStart">뽑기 시작!</button>
+  </div>
+  <div id="rBox" class="box" aria-live="polite"></div>
+  <button id="rAgain" class="ghost hide">내 마니또 다시 보기</button>
+  <div id="rPeople" class="people"></div>
+
+  <div id="rConn" class="conn">연결 중...</div>
+</section>
+
+<!-- 결과 -->
+<style>
+.ov{position:fixed;inset:0;background:#06180fcc;display:grid;place-items:center;padding:20px;z-index:9}
+.res{background:var(--paper);color:#1d2a24;border-radius:20px;padding:28px 22px;max-width:380px;width:100%;text-align:center;animation:open .6s ease-out;box-shadow:0 20px 50px #000a}
+@keyframes open{from{transform:rotateX(80deg) scale(.7);opacity:0}}
+.res .k{color:#6b7b72;font-size:16px}
+.res .name{font-family:Jua,sans-serif;font-size:clamp(40px,12vw,56px);color:var(--red);line-height:1.1;margin:12px 0}
+.res p{margin:8px 0;color:#43524a;font-size:15px}
+.wait{font-family:Jua,sans-serif;font-size:24px}
+</style>
+<div id="ov" class="ov hide">
+  <div class="res">
+    <div id="oWait" class="wait">쪽지를 펼치는 중...</div>
+    <div id="oRes" class="hide">
+      <div class="k">내가 몰래 챙겨 줄 사람은</div>
+      <div id="oName" class="name"></div>
+      <p>다른 사람에게는 비밀이에요! 화면을 캡처해 두면 잊어버리지 않아요.</p>
+    </div>
+    <button id="oClose" class="ghost" style="background:#1d2a24;color:#fff">닫기</button>
+  </div>
+</div>
+<div id="cd" class="ov hide" style="z-index:10"><div style="text-align:center"><div class="jua" style="font-size:24px;color:var(--muted)">곧 시작해요!</div><div id="cdN" class="jua" style="font-size:140px;line-height:1;color:var(--gold)">3</div></div></div>
+<div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1d2a24;padding:10px 16px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px #0006;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center"></div>
+
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const RELAY=(new URLSearchParams(location.search).get('relay')||'https://ntfy.sh').replace(/\/$/,'');
+let topic=location.hash.slice(1).replace(/[^A-Za-z0-9_-]/g,'');
+const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
+const rstr=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31)]).join('');
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
+function show(v){for(const x of['vCreate','vJoin','vRoom'])$(x).classList.toggle('hide',x!==v)}
+
+/* ---------- 중계 서버(ntfy) ---------- */
+async function pub(o,tries=0){
+  try{const r=await fetch(RELAY+'/'+topic,{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw new Error(r.status)}
+  catch(e){if(tries<4){setTimeout(()=>pub(o,tries+1),1500*(tries+1))}else toast('인터넷 연결을 확인해 주세요')}
+}
+let es=null,lastId='all',seen=new Set(),ready=false,readyT;
+function sub(){
+  if(es)es.close();
+  es=new EventSource(RELAY+'/'+topic+'/sse?since='+lastId);
+  es.onopen=()=>{$('rConn').textContent='실시간 연결됨';clearTimeout(readyT);readyT=setTimeout(()=>{ready=true},1500)};
+  es.onmessage=e=>{
+    let j;try{j=JSON.parse(e.data)}catch(x){return}
+    if(j.event&&j.event!=='message')return;
+    if(!j.id||seen.has(j.id))return;seen.add(j.id);lastId=j.id;
+    let m;try{m=JSON.parse(j.message)}catch(x){return}
+    onMsg(m,j.id);
+  };
+  es.onerror=()=>{$('rConn').textContent='다시 연결하는 중...';es.close();setTimeout(sub,2000)};
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&topic)sub()});
+
+/* ---------- 암호화: 결과는 뽑은 사람 기기에서만 열려요 ---------- */
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf)));
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const ALG={name:'RSA-OAEP',hash:'SHA-256'};
+async function genKeys(){
+  const kp=await crypto.subtle.generateKey({...ALG,modulusLength:2048,publicExponent:new Uint8Array([1,0,1])},true,['encrypt','decrypt']);
+  return{pub:(await crypto.subtle.exportKey('jwk',kp.publicKey)).n,priv:await crypto.subtle.exportKey('jwk',kp.privateKey)};
+}
+async function encFor(n,text){
+  const k=await crypto.subtle.importKey('jwk',{kty:'RSA',e:'AQAB',n,alg:'RSA-OAEP-256',ext:true},ALG,false,['encrypt']);
+  return b64(await crypto.subtle.encrypt(ALG,k,te.encode(text)));
+}
+async function decMine(c){
+  const k=await crypto.subtle.importKey('jwk',me.priv,ALG,false,['decrypt']);
+  return td.decode(await crypto.subtle.decrypt(ALG,k,ub64(c)));
+}
+
+/* ---------- 참가자(모든 사람) ---------- */
+let me=null,S=null,pendingDraw=false,drawT,prevDrawn=null,counting=false,wasStarted=null;
+function countdown(){counting=true;let n=3;$('cdN').textContent=n;$('cd').classList.remove('hide');const t=setInterval(()=>{n--;if(n>0){$('cdN').textContent=n}else{clearInterval(t);$('cdN').textContent='뽑아요!';setTimeout(()=>{$('cd').classList.add('hide');counting=false;render()},700)}},1000)}
+const myKey=()=>me&&me.name+'|'+me.age;
+function onMsg(m,id){
+  if(H&&isHostTab)hq=hq.then(()=>hostHandle(m,id)).catch(e=>console.error(e));
+  if(m.t==='state'){S=m;render()}
+  else if(m.t==='res'&&me&&m.to===myKey())gotResult(m.c);
+  else if(m.t==='err'&&me&&m.to===me.cid){$('jMsg').textContent=m.msg;if(!me.joined){me.name=null}toast(m.msg);if(pendingDraw){pendingDraw=false;closeOv()}}
+}
+async function gotResult(c){
+  try{
+    const t=JSON.parse(await decMine(c));
+    clearTimeout(drawT);
+    const first=!me.result;
+    me.result=t.name;LS.set('mc_'+topic,me);
+    if(pendingDraw||first&&ready){openResult()}
+    pendingDraw=false;render();
+  }catch(e){}
+}
+function openResult(){$('ov').classList.remove('hide');$('oWait').classList.add('hide');$('oRes').classList.remove('hide');$('oName').textContent=me.result+' 님'}
+function closeOv(){$('ov').classList.add('hide')}
+$('oClose').onclick=closeOv;
+
+$('jForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const name=$('jName').value.trim().slice(0,10),age=parseInt($('jAge').value,10);
+  if(!name){$('jMsg').textContent='이름을 적어 주세요';return}
+  if(!(age>0&&age<=120)){$('jMsg').textContent='나이를 숫자로 적어 주세요';return}
+  $('jBtn').disabled=true;$('jMsg').textContent='입장하는 중...';
+  if(!me||!me.priv){const k=await genKeys();me={cid:rstr(10),pub:k.pub,priv:k.priv}}
+  me.name=name;me.age=age;me.joined=false;LS.set('mc_'+topic,me);
+  pub({t:'join',cid:me.cid,name,age,pk:me.pub});
+  setTimeout(()=>{$('jBtn').disabled=false;if(!me.joined&&me.name)$('jMsg').textContent='방장 화면이 켜져 있는지 확인해 주세요. 다시 눌러도 괜찮아요.'},8000);
+});
+
+/* 쪽지 그리기: 사람마다 쪽지 위치가 다르게 섞여요 */
+let slips=[],slipSeq=0,mySlip=null;
+function syncSlips(n){
+  const live=slips.filter(s=>!s.gone);
+  while(live.length<n){const s={id:slipSeq++,r:(rnd(15)-7)+'deg',isNew:ready};slips.splice(rnd(slips.length+1),0,s);live.push(s)}
+  while(live.length>n){
+    let i=live.findIndex(s=>s.id===mySlip);if(i<0)i=rnd(live.length);
+    const s=live.splice(i,1)[0];s.gone=true;if(s.id===mySlip)mySlip=null;
+    setTimeout(()=>{slips=slips.filter(x=>x!==s);drawBox()},500);
+  }
+}
+function canDraw(){return !counting&&S&&S.started&&me&&me.joined&&!me.result&&!pendingDraw&&!S.drawn.includes(myKey())}
+function drawBox(){
+  const box=$('rBox'),can=canDraw();
+  const live=slips.length;
+  if(!live){box.innerHTML='<div class="empty jua">'+(S&&S.started?'쪽지를 모두 뽑았어요!':'아직 쪽지가 없어요')+'</div>';return}
+  box.innerHTML=slips.map(s=>`<button class="slip${can&&!s.gone?' can':''}${s.gone?' gone':''}${s.isNew?' new':''}${s.id===mySlip?' mine':''}" style="--r:${s.r}" data-id="${s.id}" aria-label="쪽지" ${can&&!s.gone?'':'tabindex="-1"'}></button>`).join('');
+  slips.forEach(s=>s.isNew=false);
+}
+$('rBox').addEventListener('click',e=>{
+  const b=e.target.closest('.slip');if(!b||!canDraw())return;
+  mySlip=+b.dataset.id;pendingDraw=true;drawBox();
+  $('ov').classList.remove('hide');$('oWait').classList.remove('hide');$('oRes').classList.add('hide');$('oWait').textContent='쪽지를 펼치는 중...';
+  pub({t:'draw',cid:me.cid,name:me.name,age:me.age,pk:me.pub});
+  clearTimeout(drawT);
+  drawT=setTimeout(()=>{if(pendingDraw){$('oWait').textContent='방장 화면이 꺼져 있나 봐요. 방장에게 화면을 켜 달라고 한 뒤 다시 뽑아 주세요.';pendingDraw=false;mySlip=null;render()}},12000);
+});
+
+function render(){
+  if(!S){return}
+  const players=S.players,drawn=S.drawn;
+  if(me&&me.name&&players.some(p=>p.k===myKey())&&!me.joined){me.joined=true;LS.set('mc_'+topic,me)}
+  if(!me||!me.joined){
+    if(S.started){show('vJoin');$('jForm').querySelector('button').disabled=true;$('jMsg').textContent='이미 뽑기가 시작됐어요. 방장에게 물어봐 주세요.';return}
+    show('vJoin');return;
+  }
+  show('vRoom');
+  if(wasStarted===false&&S.started&&ready&&!counting)countdown();
+  wasStarted=S.started;
+  // 새로 뽑은 사람 알림
+  if(prevDrawn&&ready){for(const k of drawn)if(!prevDrawn.includes(k)&&k!==myKey()){const p=players.find(x=>x.k===k);if(p)toast(p.name+' 님이 쪽지를 뽑았어요!')}}
+  prevDrawn=drawn.slice();
+  const remain=S.started?players.length-drawn.length:players.length;
+  $('rCount').textContent=remain;
+  $('rWho').textContent=me.name+' 님으로 입장';
+  let st;
+  if(!S.started)st=`가족이 모이는 중이에요 (${players.length}명 입장). 방장이 시작을 누르면 3초 뒤 바로 뽑을 수 있어요!`;
+  else if(me.result)st='나는 이미 뽑았어요. 다른 가족이 뽑는 걸 구경해요!';
+  else if(pendingDraw)st='쪽지를 펼치는 중...';
+  else if(counting)st='곧 시작해요!';
+  else st='원하는 쪽지를 하나 눌러서 뽑아 주세요! 먼저 누르는 사람이 먼저 뽑아요.';
+  if(S.started&&remain===0)st='모두 뽑았어요! 즐거운 마니또 되세요.';
+  $('rStatus').textContent=st;
+  syncSlips(remain);drawBox();
+  $('rPeople').innerHTML=players.map(p=>`<span class="chip${drawn.includes(p.k)?' done':''}${p.k===myKey()?' me':''}">${esc(p.name)}${drawn.includes(p.k)?' ✓':''}</span>`).join('');
+  if(me.result&&!$('ov').classList.contains('hide')&&pendingDraw===false)openResult();
+  $('rAgain').classList.toggle('hide',!me.result);
+  renderHost();
+}
+// 내 결과 다시 보기
+$('rAgain').onclick=()=>{if(me&&me.result)openResult()};
+
+/* ---------- 방장(쪽지함 역할) ---------- */
+let H=null,hq=Promise.resolve(),stT,isHostTab=false;
+function saveH(){LS.set('mh_'+topic,H)}
+function pubState(){clearTimeout(stT);stT=setTimeout(()=>{pub({t:'state',total:H.total,started:H.started,players:H.order.map(k=>({k,name:H.players[k].name,age:H.players[k].age})),drawn:Object.keys(H.drawn)})},300)}
+function pickTarget(k){
+  const targeted=new Set(Object.values(H.drawn));
+  const pool=H.order.filter(x=>!targeted.has(x));
+  const others=H.order.filter(x=>!(x in H.drawn)&&x!==k);
+  const cand=pool.filter(c=>{
+    if(c===k)return false;
+    const rest=pool.filter(x=>x!==c);
+    // 마지막 사람이 자기 이름만 남는 상황을 미리 막아요
+    return !(others.length===1&&rest.length===1&&rest[0]===others[0]);
+  });
+  return cand.length?cand[rnd(cand.length)]:null;
+}
+async function sendRes(k){const t=H.players[H.drawn[k]];const dup=H.order.filter(x=>H.players[x].name===t.name).length>1;pub({t:'res',to:k,c:await encFor(H.players[k].pk,JSON.stringify({name:dup?t.name+' ('+t.age+'살)':t.name}))})}
+async function hostHandle(m,id){
+  if(H.processed.includes(id))return;
+  H.processed.push(id);if(H.processed.length>600)H.processed.splice(0,200);
+  const name=String(m.name||'').trim().slice(0,10),age=parseInt(m.age,10),k=name+'|'+age;
+  if(m.t==='join'){
+    if(!name||!(age>0))return;
+    if(!H.players[k]){
+      if(H.started){pub({t:'err',to:m.cid,msg:'이미 뽑기가 시작돼서 새로 들어올 수 없어요.'});saveH();return}
+      if(H.order.length>=H.total){pub({t:'err',to:m.cid,msg:`정원(${H.total}명)이 다 찼어요. 이름과 나이를 다시 확인해 주세요.`});saveH();return}
+      H.order.push(k);
+    }
+    H.players[k]={name,age,pk:m.pk};
+    if(H.drawn[k])await sendRes(k);
+    pubState();
+  }else if(m.t==='draw'){
+    if(!H.players[k]||!H.started){saveH();return}
+    H.players[k].pk=m.pk||H.players[k].pk;
+    if(!H.drawn[k]){const t=pickTarget(k);if(!t){saveH();return}H.drawn[k]=t}
+    await sendRes(k);pubState();
+  }
+  saveH();
+}
+function renderHost(){
+  if(!H||!isHostTab)return;
+  $('rHost').classList.remove('hide');
+  $('hJoined').textContent=H.started?`뽑기 진행 중: ${Object.keys(H.drawn).length}/${H.order.length}명 뽑음`:`입장: ${H.order.length}/${H.total}명`;
+  $('hLink').textContent=location.href;
+  $('hStart').classList.toggle('hide',H.started);
+  $('hStart').disabled=H.order.length<3;
+  $('hStart').textContent=`${H.order.length}명으로 뽑기 시작!`;
+}
+$('hCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크를 복사했어요. 가족 단톡방에 붙여 넣으세요!')}catch(e){toast('위 링크를 길게 눌러 복사해 주세요')}};
+$('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<3)return;H.started=true;saveH();pubState();renderHost()};
+
+$('cBtn').onclick=()=>{
+  const total=Math.max(2,Math.min(40,parseInt($('cTotal').value,10)||12));
+  topic='manito-'+rstr(16);
+  H={total,players:{},order:[],started:false,drawn:{},processed:[]};saveH();
+  location.hash=topic;boot();
+};
+
+/* ---------- 시작 ---------- */
+function boot(){
+  if(!topic){show('vCreate');return}
+  H=LS.get('mh_'+topic);
+  me=LS.get('mc_'+topic);
+  if(me&&me.name){$('jName').value=me.name;$('jAge').value=me.age}
+  show('vJoin');
+  if(H){
+    // 방장 화면은 한 탭에서만 동작해요
+    const go=()=>{isHostTab=true;pubState();renderHost()};
+    if(navigator.locks&&navigator.locks.request){navigator.locks.request('mh_'+topic,{ifAvailable:true},lock=>{if(!lock){toast('방장 화면이 다른 탭에 이미 열려 있어요');return}go();return new Promise(()=>{})})}
+    else go();
+  }
+  sub();
+  // 새로고침 뒤에도 내 자리를 되찾아요
+  if(me&&me.name&&me.pub)setTimeout(()=>pub({t:'join',cid:me.cid,name:me.name,age:me.age,pk:me.pub}),800);
+}
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(t&&t!==topic){topic=t;location.reload()}});
+boot();
+}
+</script>
+</body>
+</html>
