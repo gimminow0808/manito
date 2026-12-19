@@ -144,7 +144,7 @@ function show(v){for(const x of['vCreate','vJoin','vRoom'])$(x).classList.toggle
 
 /* ---------- 중계 서버(ntfy) ---------- */
 async function pub(o,tries=0){
-  try{const r=await fetch(RELAY+'/'+topic,{method:'POST',body:JSON.stringify(o)});if(!r.ok)throw new Error(r.status)}
+  try{await fetch(RELAY+'/'+topic+'/publish?message='+encodeURIComponent(JSON.stringify(o)),{mode:'no-cors',cache:'no-store'})}
   catch(e){if(tries<4){setTimeout(()=>pub(o,tries+1),1500*(tries+1))}else toast('인터넷 연결을 확인해 주세요')}
 }
 let es=null,lastId='all',seen=new Set(),ready=false,readyT;
