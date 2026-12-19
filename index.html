@@ -129,7 +129,7 @@ button:focus-visible,.slip:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="cd" class="ov hide" style="z-index:10"><div style="text-align:center"><div class="jua" style="font-size:24px;color:var(--muted)">곧 시작해요!</div><div id="cdN" class="jua" style="font-size:140px;line-height:1;color:var(--gold)">3</div></div></div>
 <div id="toast" style="position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#1d2a24;padding:10px 16px;border-radius:999px;font-size:15px;box-shadow:0 6px 20px #0006;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center"></div>
 
-</main>
+</main><style>@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap');:root{--bg:#0b2a1c;--bg2:#1f5a3c;--ink:#fffaf0;--muted:#cfe6d6;--red:#c62f33;--gold:#f6c453;--paper:#fbf4e4}body{background:radial-gradient(120% 70% at 50% -10%,#1f6b45 0,#0e3523 45%,#08200f 100%) fixed}body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background-image:radial-gradient(2px 2px at 20px 30px,#fff9,transparent),radial-gradient(2px 2px at 120px 80px,#fff7,transparent),radial-gradient(3px 3px at 200px 150px,#fff6,transparent),radial-gradient(2px 2px at 300px 40px,#fff8,transparent),radial-gradient(1.5px 1.5px at 60px 200px,#fff9,transparent);background-size:340px 240px;animation:snow 14s linear infinite}@keyframes snow{to{background-position:60px 240px}}main{position:relative;z-index:1}h1::before{content:"Merry Christmas";display:block;font-family:'Great Vibes',cursive;color:var(--gold);font-size:.62em;line-height:1.25}.card{background:linear-gradient(160deg,#2c7a52 0%,#1b4f35 100%);border-radius:28px;border:1px solid #ffffff14;box-shadow:0 14px 34px #0007,inset 0 1px 0 #ffffff1f}input{border-radius:16px;background:var(--paper)}button{border-radius:999px;background:linear-gradient(180deg,#d8383c,#a8222a);box-shadow:0 6px 16px #a8222a55}button.ghost{background:#0f3a26;border:1px solid #ffffff22;box-shadow:none}.host{border:2px dashed #f6c45399}.status{background:#ffffff10;border-radius:16px;padding:10px 14px}.count b{color:var(--gold)}.box{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 12px;background:linear-gradient(180deg,#123f2a,#0c2e1f);border-radius:28px;box-shadow:inset 0 0 0 1px #ffffff1a,0 14px 30px #0006;padding:22px 14px 26px}.slip{aspect-ratio:4/3;border-radius:6px;background:linear-gradient(170deg,#b52a2f,#8a1b21);box-shadow:0 6px 0 #5e1014,0 10px 18px #0007;overflow:hidden}.slip::before{content:"";position:absolute;left:12%;right:12%;top:10%;height:55%;background:var(--paper);border-radius:3px}.slip::after{left:0;right:0;top:38%;bottom:0;border-top:0;background:linear-gradient(170deg,#d63d42,#a3232a);clip-path:polygon(0 0,50% 42%,100% 0,100% 100%,0 100%)}.slip.mine{box-shadow:0 0 0 4px var(--gold),0 10px 20px #0008}.chip{background:#1d5a3b;border:1px solid #ffffff14;padding:7px 14px}.chip::before{content:"🎄 "}.chip.done{background:#2f8a5c}.res{border-radius:24px;border-top:10px solid var(--red)}.res::before{content:"🎁";display:block;font-size:44px;margin:-6px 0 6px}#cd{background:#06180fe6}</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -323,14 +323,14 @@ function renderHost(){
   $('hJoined').textContent=H.started?`뽑기 진행 중: ${Object.keys(H.drawn).length}/${H.order.length}명 뽑음`:`입장: ${H.order.length}/${H.total}명`;
   $('hLink').textContent=location.href;
   $('hStart').classList.toggle('hide',H.started);
-  $('hStart').disabled=H.order.length<2;
+  $('hStart').disabled=H.order.length<3;
   $('hStart').textContent=`${H.order.length}명으로 뽑기 시작!`;
 }
 $('hCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.href);toast('링크를 복사했어요. 가족 단톡방에 붙여 넣으세요!')}catch(e){toast('위 링크를 길게 눌러 복사해 주세요')}};
-$('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<2)return;H.started=true;saveH();pubState();renderHost()};
+$('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<3)return;H.started=true;saveH();pubState();renderHost()};
 
 $('cBtn').onclick=()=>{
-  const total=parseInt($('cTotal').value,10);if(!(total>=2&&total<=100)){toast('인원은 2명부터 100명까지 적어 주세요');return}
+  const total=parseInt($('cTotal').value,10);if(!(total>=3&&total<=100)){toast('인원은 3명부터 100명까지 적어 주세요');return}
   topic='manito-'+rstr(16);
   H={total,players:{},order:[],started:false,drawn:{},processed:[]};saveH();
   location.hash=topic;boot();
