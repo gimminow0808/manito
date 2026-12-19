@@ -133,7 +133,7 @@ button:focus-visible,.slip:focus-visible{outline:3px solid var(--gold);outline-o
 <script>
 {
 const $=id=>document.getElementById(id);
-const RELAY=(new URLSearchParams(location.search).get('relay')||'https://ntfy.sh').replace(/\/$/,'');
+const DB=(new URLSearchParams(location.search).get('db')||'https://family-manito-default-rtdb.firebaseio.com').replace(/\/$/,'');
 let topic=location.hash.slice(1).replace(/[^A-Za-z0-9_-]/g,'');
 const rnd=n=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n};
 const rstr=n=>Array.from({length:n},()=>'abcdefghjkmnpqrstuvwxyz23456789'[rnd(31)]).join('');
@@ -142,24 +142,23 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let toastT;function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2600)}
 function show(v){for(const x of['vCreate','vJoin','vRoom'])$(x).classList.toggle('hide',x!==v)}
 
-/* ---------- 중계 서버(ntfy) ---------- */
+/* ---------- 실시간 서버(Firebase) ---------- */
+const ROOM=()=>DB+'/rooms/'+topic+'.json';
 async function pub(o,tries=0){
-  try{await fetch(RELAY+'/'+topic+'/publish?message='+encodeURIComponent(JSON.stringify(o)),{mode:'no-cors',cache:'no-store'})}
+  try{const r=await fetch(ROOM(),{method:'POST',body:JSON.stringify(JSON.stringify(o))});if(!r.ok)throw new Error(r.status)}
   catch(e){if(tries<4){setTimeout(()=>pub(o,tries+1),1500*(tries+1))}else toast('인터넷 연결을 확인해 주세요')}
 }
-let es=null,lastId='all',seen=new Set(),ready=false,readyT;
+let es=null,seen=new Set(),ready=false,readyT;
+function take(k,v){if(typeof v!=='string'||seen.has(k))return;seen.add(k);let m;try{m=JSON.parse(v)}catch(x){return}onMsg(m,k)}
 function sub(){
   if(es)es.close();
-  es=new EventSource(RELAY+'/'+topic+'/sse?since='+lastId);
+  es=new EventSource(ROOM());
   es.onopen=()=>{$('rConn').textContent='실시간 연결됨';clearTimeout(readyT);readyT=setTimeout(()=>{ready=true},1500)};
-  es.onmessage=e=>{
-    let j;try{j=JSON.parse(e.data)}catch(x){return}
-    if(j.event&&j.event!=='message')return;
-    if(!j.id||seen.has(j.id))return;seen.add(j.id);lastId=j.id;
-    let m;try{m=JSON.parse(j.message)}catch(x){return}
-    onMsg(m,j.id);
-  };
-  es.onerror=()=>{$('rConn').textContent='다시 연결하는 중...';es.close();setTimeout(sub,2000)};
+  const h=e=>{let j;try{j=JSON.parse(e.data)}catch(x){return}if(!j)return;
+    if(j.path==='/'){if(j.data&&typeof j.data==='object')Object.keys(j.data).sort().forEach(k=>take(k,j.data[k]))}
+    else take(j.path.slice(1),j.data)};
+  es.addEventListener('put',h);es.addEventListener('patch',h);
+  es.onerror=()=>{$('rConn').textContent='다시 연결하는 중...'};
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&topic)sub()});
 
