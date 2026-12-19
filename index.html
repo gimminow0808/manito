@@ -270,7 +270,7 @@ function render(){
   if(S.started&&remain===0)st='모두 뽑았어요! 즐거운 마니또 되세요.';
   $('rStatus').textContent=st;
   syncSlips(remain);drawBox();
-  $('rPeople').innerHTML=players.map(p=>`<span class="chip${drawn.includes(p.k)?' done':''}${p.k===myKey()?' me':''}">${esc(p.name)}${drawn.includes(p.k)?' ✓':''}</span>`).join('');
+  $('rPeople').innerHTML=players.map(p=>`<span class="chip${drawn.includes(p.k)?' done':''}${p.k===myKey()?' me':''}">${esc(p.name)} (${p.age}살)${drawn.includes(p.k)?' ✓':''}</span>`).join('');
   if(me.result&&!$('ov').classList.contains('hide')&&pendingDraw===false)openResult();
   $('rAgain').classList.toggle('hide',!me.result);
   renderHost();
