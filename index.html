@@ -36,7 +36,7 @@ button:focus-visible,.slip:focus-visible{outline:3px solid var(--gold);outline-o
   <p class="sub">방을 만들고 링크를 가족 단톡방에 보내 주세요. 다 모이면 각자 쪽지를 한 장씩 뽑아요.</p>
   <div class="card">
     <label for="cTotal">최대 인원 (나 포함)</label>
-    <input id="cTotal" type="number" inputmode="numeric" min="2" max="40" value="13">
+    <input id="cTotal" type="number" inputmode="numeric" min="2" max="100" value="13">
     <button id="cBtn">방 만들기</button>
   </div>
 </section>
@@ -330,7 +330,7 @@ $('hCopy').onclick=async()=>{try{await navigator.clipboard.writeText(location.hr
 $('hStart').onclick=()=>{if(!H||!isHostTab||H.started||H.order.length<2)return;H.started=true;saveH();pubState();renderHost()};
 
 $('cBtn').onclick=()=>{
-  const total=Math.max(2,Math.min(40,parseInt($('cTotal').value,10)||12));
+  const total=parseInt($('cTotal').value,10);if(!(total>=2&&total<=100)){toast('인원은 2명부터 100명까지 적어 주세요');return}
   topic='manito-'+rstr(16);
   H={total,players:{},order:[],started:false,drawn:{},processed:[]};saveH();
   location.hash=topic;boot();
